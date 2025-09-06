@@ -1,0 +1,26 @@
+import 'dart:developer';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/repository/income_expanse_repo/income_expanse_repo.dart';
+import '../../domain/state/api_state.dart';
+import '../../utils/api.dart';
+
+class IncomeDetailProvider extends StateNotifier<ApiState> {
+  IncomeDetailProvider(IncomeExpandRepository incomeExpanseRepo) : incomeExpandRepository = incomeExpanseRepo, super(InitialState());
+
+  late final IncomeExpandRepository incomeExpandRepository;
+
+  Future<void> getIncomeDetail(String id) async {
+    state = LoadingState();
+    final response = await incomeExpandRepository.detailIncome("${APIURL.mainUrl}/incomes/$id");
+    if (response is SuccessState) {
+      state = SuccessState(response.data);
+      log("IncomeDetail Provide Success : ${response.data}");
+    } else if (response is ErrorState) {
+      state = ErrorState(response.error, response.errorType);
+    } else {
+      state = OtherState("other");
+    }
+  }
+}
